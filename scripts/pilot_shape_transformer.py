@@ -1,4 +1,4 @@
-"""EXPLORATORY PILOT: Shape-Context Transformer vs the shape-context SVM, same edge points.
+"""EXPLORATORY PILOT (already run; do not run for the study, use scripts/shape_study.py): Shape-Context Transformer vs the shape-context SVM, same edge points.
 
 Not part of the analysis plan; its numbers are for deciding whether the approach is worth a
 pre-specified study and must never be reported as results. The run directory is named *_PILOT
@@ -16,45 +16,19 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from joblib import Parallel, delayed
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tbshift import preprocess  # noqa: E402
-from tbshift.data import images  # noqa: E402
 from tbshift.eval.protocol import nested_cv_oof, source_to_target  # noqa: E402
-from tbshift.features import shape_tokens as st  # noqa: E402
+from tbshift.features.token_cache import cached_tokens  # noqa: E402
 from tbshift.models.classical import svm_grid, svm_rbf  # noqa: E402
 from tbshift.models.shape_transformer import ShapeTransformerHead  # noqa: E402
-from tbshift.provenance import DATA_ROOT, new_run, write_json  # noqa: E402
+from tbshift.provenance import new_run, write_json  # noqa: E402
 from tbshift.runs import summarise  # noqa: E402
 
-TOKEN_ROOT = DATA_ROOT / "shape_tokens"
-
-
-def _one(dataset: str, image_id: str, size: int):
-    img = images.read_prepared(dataset, image_id, size)
-    mask = images.read_mask(dataset, image_id, size)
-    if mask is None:
-        raise ValueError(f"empty lung mask for {dataset}/{image_id}")
-    return st.tokens(img, mask, image_id)
-
-
 def build(dataset: str, size: int, jobs: int) -> dict:
-    """Cache tokens per dataset (deterministic per image, unsupervised, so caching is not leakage)."""
-    path = TOKEN_ROOT / f"{dataset}_mask-lung_s{size}.npz"
-    df = images.manifest(dataset)
-    if path.exists():
-        z = np.load(path)
-        if list(z["image_id"]) == list(df.image_id.astype(str)):
-            return dict(z)
-    out = Parallel(n_jobs=jobs, verbose=2)(delayed(_one)(dataset, i, size) for i in df.image_id)
-    arrs = {"image_id": df.image_id.to_numpy().astype("U"), "label": df.label.to_numpy().astype(int),
-            "tokens": np.stack([o["tokens"] for o in out]),
-            "sc_pooled": np.stack([o["sc_pooled"] for o in out])}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(path, **arrs)
-    return arrs
+    return cached_tokens(dataset, size, jobs)
 
 
 def models(seed: int, device: str, pretrained: str | None):

@@ -1,5 +1,7 @@
 # ThoraxShift
 
+> **Running the GPU experiments (Shape-Context Transformer study)? Follow [GPU_RUN.md](GPU_RUN.md) only.**
+
 ## Summary
 
 Automated tuberculosis (TB) screening from chest X-rays can perform well on the dataset it was

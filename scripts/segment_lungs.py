@@ -32,6 +32,7 @@ def main() -> None:
     ap.add_argument("--size", type=int, default=preprocess.DEFAULT_SIZE)
     ap.add_argument("--evaluate", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--device", default="cpu", help="cpu or cuda")
     args = ap.parse_args()
 
     df = pd.read_csv(DATA_ROOT / "manifests" / f"{args.dataset}.csv")
@@ -39,7 +40,7 @@ def main() -> None:
         df = df.head(args.limit)
     out = mask_dir(args.dataset, args.size)
     out.mkdir(parents=True, exist_ok=True)
-    seg = LungSegmenter()
+    seg = LungSegmenter(device=args.device)
     print(f"segmenter weights sha256: {seg.weights_sha256}")
     rows = []
     for r in tqdm(df.to_dict("records"), desc=f"segment {args.dataset}"):

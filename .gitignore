@@ -9,3 +9,6 @@ __pycache__/
 docs/private/
 *.part
 .DS_Store
+
+# local machine paths for the gpu/ scripts
+gpu/config.sh
