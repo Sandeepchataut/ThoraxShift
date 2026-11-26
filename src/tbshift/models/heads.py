@@ -175,6 +175,14 @@ class TorchHead(ClassifierMixin, BaseEstimator):
         self.device = device
 
     # -- helpers
+    def _make_net(self, d_in: int):
+        """The network to train; subclasses with other architectures override this."""
+        return _build_net(self.arch, d_in, self.hidden, self.attn_dim, self.dropout)
+
+    def _fit_stats(self, X, rows):
+        """Standardisation statistics from the training rows only; subclasses may fix them."""
+        return _channel_stats(X, rows)
+
     def _tensor(self, X, rows, device):
         import torch
         a = np.asarray(X[np.sort(rows)] if rows is not None else X)
@@ -209,14 +217,14 @@ class TorchHead(ClassifierMixin, BaseEstimator):
         tr, va = train_test_split(idx, test_size=self.val_fraction, stratify=y, random_state=self.seed)
         tr, va = np.sort(tr), np.sort(va)
         device = _device(self.device)
-        mu, sd = _channel_stats(X, tr)
+        mu, sd = self._fit_stats(X, tr)
         self.mean_, self.scale_ = mu, sd
         self._mu = torch.from_numpy(mu).to(device)
         self._sd = torch.from_numpy(sd).to(device)
 
         torch.manual_seed(self.seed)
         np.random.seed(self.seed)
-        net = _build_net(self.arch, X.shape[-1], self.hidden, self.attn_dim, self.dropout).to(device)
+        net = self._make_net(X.shape[-1]).to(device)
         Xtr, Xva = self._tensor(X, tr, device), self._tensor(X, va, device)
         ytr = torch.from_numpy(y[tr].astype(np.float32)).to(device)
         yva = y[va]

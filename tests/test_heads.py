@@ -74,11 +74,13 @@ def test_torch_heads_learn_and_are_deterministic(arch):
     est, grid, n_jobs = hd.make(arch, X.shape[-1], seed=0, device="cpu")
     assert n_jobs == 1 and all(len(v) == 1 for v in grid.values())
     est.set_params(max_epochs=40, patience=40)
-    a = clone(est).fit(X[:150], y[:150]).decision_function(X[150:])
-    b = clone(est).fit(X[:150], y[:150]).decision_function(X[150:])
+    # _data returns labels sorted by class, so hold out every 4th row to keep both classes.
+    te = np.arange(len(y)) % 4 == 0
+    a = clone(est).fit(X[~te], y[~te]).decision_function(X[te])
+    b = clone(est).fit(X[~te], y[~te]).decision_function(X[te])
     np.testing.assert_allclose(a, b, rtol=0, atol=1e-5)
     from sklearn.metrics import roc_auc_score
-    assert roc_auc_score(y[150:], a) > 0.75
+    assert roc_auc_score(y[te], a) > 0.75
 
 
 def test_torch_head_never_sees_test_rows_in_its_standardisation():
