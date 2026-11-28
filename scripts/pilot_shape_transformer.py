@@ -66,7 +66,8 @@ def main() -> None:
         for d in ("shenzhen", "montgomery"):
             X, y = data[d][kind], data[d]["label"]
             g = grid or svm_grid(X.shape[1])
-            r = nested_cv_oof(X, y, est, g, seed=args.seed, n_jobs=1 if grid else -1)
+            r = nested_cv_oof(X, y, est, g, seed=args.seed, n_jobs=1 if grid else -1,
+                              calibrate=False)  # as run for the pilot reported in analysis_plan_v3
             results[f"{name}|in-{d}"] = summarise(y, r["scores"])
             preds.append(pd.DataFrame({"model": name, "setting": f"in-{d}", "image_id": data[d]["image_id"],
                                        "label": y, "score": r["scores"]}))

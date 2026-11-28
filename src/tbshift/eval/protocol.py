@@ -74,7 +74,7 @@ def apply_platt(scores: np.ndarray, p: dict) -> np.ndarray:
 
 def nested_cv_oof(X: np.ndarray, y: np.ndarray, estimator, grid: dict,
                   outer_splits: int = 5, inner_splits: int = 5, seed: int = 0,
-                  n_jobs: int = -1) -> dict:
+                  n_jobs: int = -1, calibrate: bool = True) -> dict:
     """Out-of-fold scores from nested CV. Each sample is scored exactly once, by a model that
     never saw it, with hyperparameters chosen by inner CV on that model's training portion.
 
@@ -85,14 +85,15 @@ def nested_cv_oof(X: np.ndarray, y: np.ndarray, estimator, grid: dict,
     fit on OOF scores of the chosen configuration within that fold's training portion
     (OOF_CALIBRATION). The map is increasing, so per-fold rankings are unchanged. Fixed-config
     heads (single-point grid) are left as they are: their scale does not change between folds
-    through a hyperparameter choice.
+    through a hyperparameter choice. calibrate=False keeps raw scores for every head (for
+    studies pre-registered before this calibration, e.g. analysis_plan_v3).
     """
     y = np.asarray(y).astype(int)
     oof = np.full(len(y), np.nan)
     raw = np.full(len(y), np.nan)
     fold = np.full(len(y), -1, dtype=int)
     chosen = []
-    calibrate = not _is_single_point(grid)
+    calibrate = calibrate and not _is_single_point(grid)
     outer = StratifiedKFold(outer_splits, shuffle=True, random_state=seed)
     for k, (tr, te) in enumerate(outer.split(X, y)):
         gs = _search(estimator, grid, inner_splits, seed, n_jobs).fit(X[tr], y[tr])

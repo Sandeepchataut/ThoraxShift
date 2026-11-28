@@ -115,3 +115,11 @@ def test_nested_cv_leaves_fixed_config_heads_uncalibrated():
                         outer_splits=3, inner_splits=3, n_jobs=1)
     assert res["oof_calibration"] == "none"
     np.testing.assert_array_equal(res["scores"], res["raw_scores"])
+
+
+def test_nested_cv_calibration_can_be_turned_off():
+    X, y = _data(n=150, shift=1.0, seed=3)
+    res = nested_cv_oof(X, y, svm_rbf(), svm_grid(X.shape[1], C=(0.01, 1.0)),
+                        outer_splits=5, inner_splits=3, seed=0, n_jobs=1, calibrate=False)
+    assert res["oof_calibration"] == "none"
+    np.testing.assert_array_equal(res["scores"], res["raw_scores"])
