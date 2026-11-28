@@ -151,7 +151,7 @@ def main() -> None:
             preds.append(runs.predictions_frame(ids, y, oof, r_idx, fold_of))
             per_repeat.append({"repeat": r_idx, "seed": seed, **runs.summarise(y, oof)})
             log(f"seed {seed}: in-domain AUC {per_repeat[-1]['auc_delong']['auc']:.4f}")
-        metrics = runs.indomain_metrics(ident, y, per_repeat)
+        metrics = runs.indomain_metrics(ident, y, per_repeat, "none")
     else:
         s_rows = rows_of(args.source, args.limit)
         t_rows = rows_of(args.target, args.limit)

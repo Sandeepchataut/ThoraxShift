@@ -125,7 +125,7 @@ def main() -> None:
                                "chosen_params": res["chosen_params"]})
             print(f"{model} in-{args.dataset} repeat {r}: AUC {per_repeat[-1]['auc_delong']['auc']:.4f}",
                   flush=True)
-        metrics = runs.indomain_metrics(ident, y, per_repeat)
+        metrics = runs.indomain_metrics(ident, y, per_repeat, res["oof_calibration"])
     else:
         if not (args.source and args.target) or args.source == args.target:
             raise SystemExit("--source and --target (different) are required for --protocol cross")
