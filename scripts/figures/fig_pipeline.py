@@ -50,35 +50,33 @@ def main():
         arrow(ax, right(a), left(b))
     ax.text(0, H - 1, "Shared preparation", fontsize=7, color=style.INK_2, style="italic", va="top")
 
-    # Tier 2: the two model families, side by side
+    # Tier 2: both representation families feed one shared classifier
     y2, h2 = 20, 11
-    hc = box(ax, 0, y2, 30, h2, "Hand-crafted features", "edge-map shape context · LBP\nGLCM · Gabor · HOG",
+    hc = box(ax, 0, y2, 33, h2, "Hand-crafted (FUSION)", "edge-map shape context · LBP\nGLCM · Gabor · HOG",
              face="#e7f0fb", edge=style.FAMILY["handcrafted"])
-    hc_c = box(ax, 34, y2, 13, h2, "RBF-SVM", "nested CV", face="#e7f0fb", edge=style.FAMILY["handcrafted"])
-    dp = box(ax, 53, y2, 30, h2, "Deep network", "DenseNet-121, ImageNet init\nfull fine-tuning",
+    cls = box(ax, 38.5, y2, 23, h2, "Same RBF-SVM", "same grid · nested CV\n(+3 other heads for deep)")
+    dp = box(ax, 67, y2, 33, h2, "12 frozen deep networks", "ImageNet CNNs & transformers\nDINOv2 · CXR-pretrained",
              face="#fdebe3", edge=style.FAMILY["deep"])
-    dp_c = box(ax, 87, y2, 13, h2, "Classifier", "fixed recipe\n3 seeds", face="#fdebe3", edge=style.FAMILY["deep"])
-    arrow(ax, right(hc), left(hc_c)); arrow(ax, right(dp), left(dp_c))
-    # lung masks feed both families
+    arrow(ax, right(hc), left(cls)); arrow(ax, left(dp), right(cls))
+    # lung-masked images feed both families
     seg = t1[3]
     sx, sy = bottom(seg)
     ax.plot([sx, sx], [sy, 34], color=style.INK_2, lw=0.8)
     ax.plot([top(hc)[0], sx], [34, 34], color=style.INK_2, lw=0.8)
     arrow(ax, (top(hc)[0], 34), top(hc)); arrow(ax, (top(dp)[0], 34), top(dp))
 
-    # Tier 3: evaluation band fed by both classifiers through one bus
+    # Tier 3: evaluation band fed by the shared classifier through one bus
     y3, h3, bus = 4, 9, 16.5
     evals = [box(ax, 0, y3, 31, h3, "In-domain", "stratified 5-fold CV"),
              box(ax, 34.5, y3, 31, h3, "Cross-domain", "train on S, test on T · threshold fixed on S"),
              box(ax, 69, y3, 31, h3, "Shortcut probe", "dataset ID within class · masked vs unmasked")]
-    xs_bus = [bottom(hc_c)[0], bottom(dp_c)[0]] + [top(e)[0] for e in evals]
+    xs_bus = [bottom(cls)[0]] + [top(e)[0] for e in evals]
     ax.plot([min(xs_bus), max(xs_bus)], [bus, bus], color=style.INK_2, lw=0.8)
-    for b in (hc_c, dp_c):
-        ax.plot([bottom(b)[0]] * 2, [bottom(b)[1], bus], color=style.INK_2, lw=0.8)
+    ax.plot([bottom(cls)[0]] * 2, [bottom(cls)[1], bus], color=style.INK_2, lw=0.8)
     for e in evals:
         arrow(ax, (top(e)[0], bus), top(e))
     ax.text(W / 2, 1.0, "Every comparison: AUC with 95% CI · paired DeLong test · paired bootstrap · "
-            "Holm correction · pre-specified analysis plan", ha="center", va="center", fontsize=6.6,
+            "Holm correction", ha="center", va="center", fontsize=6.6,
             color=style.INK_2, style="italic")
     style.save(fig, "fig1_pipeline")
 

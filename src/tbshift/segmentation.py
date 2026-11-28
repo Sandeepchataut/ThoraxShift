@@ -36,14 +36,15 @@ def dice(a: np.ndarray, b: np.ndarray) -> float:
 
 
 class LungSegmenter:
-    def __init__(self, cache_dir: str | None = None, threads: int | None = None):
+    def __init__(self, cache_dir: str | None = None, threads: int | None = None, device: str = "cpu"):
         import torch
         import torchxrayvision as xrv
 
         if threads:
             torch.set_num_threads(threads)
         self.torch = torch
-        self.model = xrv.baseline_models.chestx_det.PSPNet(cache_dir=cache_dir).eval()
+        self.device = torch.device(device)
+        self.model = xrv.baseline_models.chestx_det.PSPNet(cache_dir=cache_dir).eval().to(self.device)
         self.idx = (self.model.targets.index(LEFT), self.model.targets.index(RIGHT))
         from tbshift.provenance import file_sha256
         self.weights_sha256 = file_sha256(self.model.weights_filename_local)
@@ -51,13 +52,21 @@ class LungSegmenter:
     def __call__(self, img01: np.ndarray, thr: float = 0.5) -> np.ndarray:
         """img01: float image in [0, 1] (normalised, before CLAHE), any square size.
         Returns a boolean lung mask with the same shape."""
-        x = (img01.astype(np.float32) * 2048.0 - 1024.0)[None, None]
+        return self.batch([img01], thr)[0]
+
+    def batch(self, imgs01: list[np.ndarray], thr: float = 0.5) -> list[np.ndarray]:
+        """Same as __call__ for several images of one size in a single forward pass (GPU use).
+        Inference is fp32 so the masks match the single-image path."""
+        x = np.stack([(im.astype(np.float32) * 2048.0 - 1024.0)[None] for im in imgs01])
         with self.torch.no_grad():
-            logits = self.model(self.torch.from_numpy(x))
-            probs = self.torch.sigmoid(logits)[0].numpy()
-        pl, pr = probs[self.idx[0]], probs[self.idx[1]]
-        if pl.shape != img01.shape:
-            import cv2
-            pl = cv2.resize(pl, img01.shape[::-1], interpolation=cv2.INTER_LINEAR)
-            pr = cv2.resize(pr, img01.shape[::-1], interpolation=cv2.INTER_LINEAR)
-        return postprocess(pl, pr, thr)
+            logits = self.model(self.torch.from_numpy(x).to(self.device))
+            probs = self.torch.sigmoid(logits).cpu().numpy()
+        out = []
+        for im, pb in zip(imgs01, probs):
+            pl, pr = pb[self.idx[0]], pb[self.idx[1]]
+            if pl.shape != im.shape:
+                import cv2
+                pl = cv2.resize(pl, im.shape[::-1], interpolation=cv2.INTER_LINEAR)
+                pr = cv2.resize(pr, im.shape[::-1], interpolation=cv2.INTER_LINEAR)
+            out.append(postprocess(pl, pr, thr))
+        return out
