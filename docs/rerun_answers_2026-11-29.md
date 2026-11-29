@@ -9,6 +9,10 @@ changed, because of the fix described in point 5.
 
 ## 1. Run folders
 
+> **Question 1.** The run folders. Please send the complete outputs/runs/ from the 2026-10-11 run, plus outputs/figures/. This includes the aggregation run, all the individual runs it read, the shortcut probe and the segmentation run.
+
+**Answer.**
+
 The new run replaces the 11 October run.
 
 - `outputs/runs/` holds 862 folders (108 MB):
@@ -23,6 +27,10 @@ The new run replaces the 11 October run.
   `fig1_pipeline`, so it is not included.
 
 ## 2. Clean rerun
+
+> **Question 2.** A clean rerun. The aggregation records uncommitted changes at 3440d14. Once the code fixes are merged, could you rerun from that clean commit so the numbers can be reproduced?
+
+**Answer.**
 
 The clean rerun is done.
 
@@ -52,8 +60,13 @@ Caveats:
 
 ## 3. Size-matched runs
 
+> **Question 3.** The size-matched runs. Did the size-matched cross-dataset runs happen? They aren't in the summary.
+
+**Answer.**
+
 The size-matched runs were done: 147 runs (49 models × 3 pairs), all with status OK. They are in
-`tables/transfer_gap_size_matched.csv`. The averages below cover all 49 models.
+`tables/transfer_gap_size_matched.csv`. The summary now includes them in section 9.1 of
+`docs/results_summary.md`. The averages below cover all 49 models.
 
 | Pair | Source size (size-matched) | Mean AUC, full source | Mean AUC, size-matched | Mean change | Models that got worse |
 |---|---|---|---|---|---|
@@ -73,6 +86,10 @@ The size-matched runs were done: 147 runs (49 models × 3 pairs), all with statu
 
 ## 4. `--amp`
 
+> **Question 4.** --amp. Did any feature-extraction job use --amp? There's a bug where nan_to_num hides non-finite values, so I need to know.
+
+**Answer.**
+
 No feature-extraction job used `--amp`.
 
 - None of the 12 extraction commands used it.
@@ -83,6 +100,10 @@ No feature-extraction job used `--amp`.
 - A single NaN replaced by 0 cannot be ruled out completely, but in fp32 it is very unlikely.
 
 ## 5. RAD-DINO on Montgomery
+
+> **Question 5.** RAD-DINO on Montgomery. With the RBF-SVM head it shows 0.834 ± 0.107 across repeats but 0.919 on repeat 0. Do you know why the spread is that wide?
+
+**Answer.**
 
 The wide spread was an artefact of how scores from different folds were combined. It is now fixed.
 
@@ -130,6 +151,12 @@ Effects on later analyses:
   - ResNet-18, TBX11K → Montgomery: p changes from 0.044 to 0.096.
 
 ## 6. Extra runs
+
+> **Question 6.** Extra runs, if you have GPU time:
+> - the full fine-tuning ablation (--with-finetune, DenseNet-121);
+> - DINOv2 and RAD-DINO at 224 px, to match the input resolution of the other models.
+
+**Answer.**
 
 The extra runs are not done yet.
 
