@@ -107,6 +107,13 @@ from that training portion only. Class-weighted BCE.
 1. **In-domain reference** for each dataset: stratified 5-fold outer CV, repeated 5 times
    (seeds 0–4; 2 repeats for TBX11K, n > 2000), hyperparameters by inner 5-fold CV where a head
    has a grid. Reported as the mean ± SD of AUC over repeats.
+   *Amendment (2026-11-28).* The AUC is computed on out-of-fold scores pooled over the outer
+   folds. For heads with a grid, each fold's scores are first mapped to log-odds by a Platt fit
+   on out-of-fold scores of the chosen configuration within that fold's training portion. The
+   map is increasing, so rankings within a fold are unchanged; it only puts the folds on a
+   common scale. Without it, a fold whose inner CV picks C = 0.01 (RBF-SVM) returns
+   near-constant scores and is misranked as a block in the pooled AUC (RAD-DINO / RBF-SVM on
+   Montgomery: 0.834 ± 0.107 over repeats before, 0.879 ± 0.045 after). Grids are unchanged.
 2. **Cross-domain** S → T for all six ordered pairs: fit on all of S, score every image of T once.
    The decision threshold is Youden's J on S out-of-fold scores (fold split different from the
    hyperparameter search) and is applied unchanged to T. sklearn heads: 1 run (deterministic);

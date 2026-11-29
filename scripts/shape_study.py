@@ -64,7 +64,9 @@ def run_part(name, seed, s, t, data, args):
     g = grid or svm_grid(Xs.shape[1])
     jobs = 1 if grid else args.jobs
     if s == t:
-        r = nested_cv_oof(Xs, ys, est, g, seed=seed, n_jobs=jobs)
+        # Raw pooled scores, as frozen in analysis_plan_v3 (tag plan-v3); the OOF calibration
+        # used by the v2 benchmark postdates that plan and would be a deviation.
+        r = nested_cv_oof(Xs, ys, est, g, seed=seed, n_jobs=jobs, calibrate=False)
         return {"scores": r["scores"]}
     r = source_to_target(Xs, ys, data[t][kind], est, g, seed=seed, n_jobs=jobs)
     return {"scores": r["target_scores"], "source_oof": r["source_oof_scores"]}

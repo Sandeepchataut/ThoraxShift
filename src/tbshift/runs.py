@@ -67,10 +67,13 @@ def stratified_subsample(y: np.ndarray, n: int, seed: int) -> np.ndarray:
     return np.sort(np.concatenate(out))
 
 
-def indomain_metrics(identity: dict, y: np.ndarray, per_repeat: list[dict]) -> dict:
+def indomain_metrics(identity: dict, y: np.ndarray, per_repeat: list[dict],
+                     oof_calibration: str) -> dict:
+    """oof_calibration: how per-fold scores were put on a common scale before pooling
+    (tbshift.eval.protocol.OOF_CALIBRATION or "none")."""
     aucs = [p["auc_delong"]["auc"] for p in per_repeat]
     return {**identity, "n": int(len(y)), "n_pos": int(np.sum(y)),
-            "primary_repeat": 0,
+            "primary_repeat": 0, "oof_calibration": oof_calibration,
             "auc_mean_over_repeats": float(np.mean(aucs)),
             "auc_sd_over_repeats": float(np.std(aucs, ddof=1)) if len(aucs) > 1 else 0.0,
             "repeats": per_repeat}

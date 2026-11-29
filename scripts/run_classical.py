@@ -84,7 +84,7 @@ def main() -> None:
             per_repeat.append({"repeat": r, "seed": args.seed + r, **runs.summarise(y, res["scores"]),
                                "chosen_params": res["chosen_params"]})
             print(f"repeat {r}: AUC {per_repeat[-1]['auc_delong']['auc']:.4f}")
-        metrics = runs.indomain_metrics(ident, y, per_repeat)
+        metrics = runs.indomain_metrics(ident, y, per_repeat, res["oof_calibration"])
     else:
         Xs, ys, _, blocks, hs = load(args.source, args.mask, args.size, feats)
         Xt, yt, ids_t, _, ht = load(args.target, args.mask, args.size, feats)

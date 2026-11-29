@@ -74,6 +74,8 @@ def finished_identities() -> set[tuple]:
             continue
         if m.get("recipe_modified"):
             continue
+        if m.get("protocol") == "indomain" and "oof_calibration" not in m:
+            continue  # pooled raw fold scores (before OOF calibration): rerun
         out.add(tuple(m.get(k) for k in RUN_KEYS))
     return out
 

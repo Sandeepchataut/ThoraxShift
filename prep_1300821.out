@@ -1,0 +1,59 @@
+montgomery: 414 files, 0 to download
+montgomery: 138 images, 58 abnormal, 80 normal -> /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/manifests/montgomery.csv
+shenzhen: 662 files, 0 to download
+shenzhen: 662 images, 336 abnormal, 326 normal -> /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/manifests/shenzhen.csv
+tbx11k: 4600 images, 800 TB, 3800 normal (sick-but-non-TB: exclude) -> /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/manifests/tbx11k.csv
+662 prepared images in /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/prepared/shenzhen_s512
+138 prepared images in /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/prepared/montgomery_s512
+4600 prepared images in /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/prepared/tbx11k_s512
+segmenter weights sha256: 019b167eac6b729fc1bb92bbbc185fc1730aaa65819f4e3fe718186cadc044fc
+138 masks in /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/masks/montgomery_s512; empty masks: 0
+Dice mean 0.8668, min 0.7944 -> /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/outputs/runs/20261010T150035Z_segmentation_dice_montgomery
+segmenter weights sha256: 019b167eac6b729fc1bb92bbbc185fc1730aaa65819f4e3fe718186cadc044fc
+662 masks in /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/masks/shenzhen_s512; empty masks: 0
+segmenter weights sha256: 019b167eac6b729fc1bb92bbbc185fc1730aaa65819f4e3fe718186cadc044fc
+4600 masks in /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/data/masks/tbx11k_s512; empty masks: 0
+montgomery {'n': 138, 'n_abnormal': 58, 'dtype_counts': {'uint8': 138}, 'channels_counts': {1: 138}, 'height_range': [4020, 4892], 'width_range': [4020, 4892], 'aspect_hw_range': [0.821749795584628, 1.216915422885572], 'max_value_range': [252, 255]}
+shenzhen {'n': 662, 'n_abnormal': 336, 'dtype_counts': {'uint8': 662}, 'channels_counts': {3: 662}, 'height_range': [948, 3001], 'width_range': [1130, 3001], 'aspect_hw_range': [0.7709720372836218, 1.3163538873994638], 'max_value_range': [249, 255]}
+tbx11k {'n': 4600, 'n_abnormal': 800, 'dtype_counts': {'uint8': 4600}, 'channels_counts': {3: 4600}, 'height_range': [512, 512], 'width_range': [512, 512], 'aspect_hw_range': [1.0, 1.0], 'max_value_range': [165, 255]}
+-> /home/gnimpieba_lab/shared/CS_Team/Anup/ThoraxShift/outputs/runs/20261010T160409Z_audit_shenzhen-montgomery-tbx11k
+resnet18: loading timm:resnet18.tv_in1k
+  params 11.2M  weights sha256 6fc92ce9d5dff35a
+  ok: pooled (1, 512) tokens (1, 49, 512)
+resnet50: loading timm:resnet50.tv_in1k
+  params 23.5M  weights sha256 a513e3d43076e610
+  ok: pooled (1, 2048) tokens (1, 49, 2048)
+densenet121: loading timm:densenet121.tv_in1k
+  params 7.0M  weights sha256 f823b4bf7deb988e
+  ok: pooled (1, 1024) tokens (1, 49, 1024)
+efficientnet_b0: loading timm:efficientnet_b0.ra_in1k
+  params 4.0M  weights sha256 14679365cddf9df6
+  ok: pooled (1, 1280) tokens (1, 49, 1280)
+convnext_tiny: loading timm:convnext_tiny.fb_in1k
+  params 27.8M  weights sha256 9654103bb9769253
+  ok: pooled (1, 768) tokens (1, 49, 768)
+swin_tiny: loading timm:swin_tiny_patch4_window7_224.ms_in1k
+  params 27.5M  weights sha256 9ddc19e768b621bf
+  ok: pooled (1, 768) tokens (1, 49, 768)
+vit_small: loading timm:vit_small_patch16_224.augreg_in1k
+  params 21.7M  weights sha256 357111f3767b1240
+  ok: pooled (1, 384) tokens (1, 196, 384)
+vit_base: loading timm:vit_base_patch16_224.augreg_in1k
+  params 85.8M  weights sha256 2d70659bddc7b480
+  ok: pooled (1, 768) tokens (1, 196, 768)
+dinov2_vits14: loading timm:vit_small_patch14_dinov2.lvd142m
+  params 22.1M  weights sha256 781b667269437a08
+  ok: pooled (1, 384) tokens (1, 196, 384)
+dinov2_vitb14: loading timm:vit_base_patch14_dinov2.lvd142m
+  params 86.6M  weights sha256 bcb937582d1f0edb
+  ok: pooled (1, 768) tokens (1, 196, 768)
+xrv_densenet121: loading xrv:densenet121-res224-all
+Downloading weights...
+If this fails you can run `wget https://github.com/mlmed/torchxrayvision/releases/download/v1/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt -O /home/usd.local/bichar.shresthagurun/.torchxrayvision/models_data/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt`
+[█.................................................][███...............................................][█████.............................................][███████...........................................][█████████.........................................][███████████.......................................][████████████......................................][██████████████....................................][████████████████..................................][██████████████████................................][████████████████████..............................][██████████████████████............................][████████████████████████..........................][█████████████████████████.........................][███████████████████████████.......................][█████████████████████████████.....................][███████████████████████████████...................][█████████████████████████████████.................][███████████████████████████████████...............][████████████████████████████████████..............][██████████████████████████████████████............][████████████████████████████████████████..........][██████████████████████████████████████████........][████████████████████████████████████████████......][██████████████████████████████████████████████....][████████████████████████████████████████████████..][█████████████████████████████████████████████████.][██████████████████████████████████████████████████]
+  params 7.0M  weights sha256 5cc99de5ddb78dd6
+  ok: pooled (1, 1024) tokens (1, 49, 1024)
+rad_dino: loading hf:microsoft/rad-dino
+  params 86.6M  weights sha256 f1dcac6b3bf646ec
+  ok: pooled (1, 768) tokens (1, 196, 768)
+{"done": ["resnet18", "resnet50", "densenet121", "efficientnet_b0", "convnext_tiny", "swin_tiny", "vit_small", "vit_base", "dinov2_vits14", "dinov2_vitb14", "xrv_densenet121", "rad_dino"]}
